@@ -515,8 +515,20 @@ export function toStorefrontProduct(
     [kind.one, colors.length > 1 ? `${colors.length} Colorways` : "Made to Order"].join(" / ");
 
   const enabledIds = new Set(variants.map((v) => v.id));
+  // Sides of the blank that can carry a print, and the ones that actually do.
+  // A mockup of a printable side with nothing on it is just a blank shirt;
+  // drop it so it never becomes a listing's photo (Google picked one once).
+  const printable = new Set<string>();
+  const printed = new Set<string>();
+  for (const area of p.print_areas ?? []) {
+    for (const ph of area.placeholders) {
+      printable.add(ph.position);
+      if (ph.images.length > 0) printed.add(ph.position);
+    }
+  }
   const images: ProductImage[] = p.images
     .filter((img) => img.is_selected_for_publishing !== false)
+    .filter((img) => !printable.has(img.position) || printed.has(img.position))
     .filter((img) => img.variant_ids.some((id) => enabledIds.has(id)))
     .map((img) => ({
       src: img.src,
