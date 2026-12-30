@@ -7,7 +7,7 @@ import { DialUpBanner, DialUpMarquee, DialUpSidebar } from "@/components/dialup/
 import { DialUpFx } from "@/components/dialup/DialUpFx";
 import { JsonLd } from "@/components/JsonLd";
 import { ERA_SCRIPT } from "@/lib/dialup";
-import { ETSY_REVIEWS, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
+import { ETSY_REVIEWS, SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE, SITE_URL, SUPPORT_EMAIL } from "@/lib/site";
 import "./globals.css";
 
 // Archivo with the width axis, for the condensed wordmark only. Everything else is Courier.
@@ -18,7 +18,7 @@ const silkscreen = Silkscreen({ weight: ["400", "700"], subsets: ["latin"], vari
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: `${SITE_NAME} — Heavyweight graphics. Zero gimmicks.`,
+    default: `${SITE_NAME}: ${SITE_TAGLINE}`,
     template: `%s | ${SITE_NAME}`,
   },
   description: SITE_DESCRIPTION,
@@ -43,10 +43,16 @@ export const viewport: Viewport = {
 
 const organizationLd = {
   "@context": "https://schema.org",
-  "@type": "Organization",
+  "@type": "OnlineStore",
   "@id": `${SITE_URL}/#organization`,
   name: SITE_NAME,
   url: SITE_URL,
+  description: SITE_DESCRIPTION,
+  logo: `${SITE_URL}/icon.svg`,
+  email: SUPPORT_EMAIL,
+  contactPoint: { "@type": "ContactPoint", contactType: "customer service", email: SUPPORT_EMAIL },
+  areaServed: "US",
+  knowsAbout: ["Emo", "Pop-punk", "College football", "Rose Bowl", "Baseball", "Graphic T-shirts"],
   sameAs: [ETSY_REVIEWS.url.split("#")[0]],
   // Store-wide policy for Google merchant listings: printed to order, final sale.
   hasMerchantReturnPolicy: {

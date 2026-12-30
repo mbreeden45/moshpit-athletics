@@ -11,6 +11,13 @@ const nextConfig: NextConfig = {
       // "all" is the home page.
       ["/collections", "/collections/all"].map((source) => ({ source, destination: "/", permanent: true })),
       // Slug the Bridgers tee briefly had after it was recreated in Printify.
+      { source: "/products/chain-reaction-forever", destination: "/products/the-chain-reaction-tee", permanent: true },
+      // Likely guesses for the scene pages.
+      ...[["college-sports", "college"], ["college-football", "college"], ["pop-punk", "emo"], ["band-tees", "emo"]].map(([from, to]) => ({
+        source: `/collections/${from}`,
+        destination: `/collections/${to}`,
+        permanent: true,
+      })),
       {
         source: "/products/vintage-1987-final-showdown-football-t-shirt",
         destination: "/products/the-final-showdown-tee",

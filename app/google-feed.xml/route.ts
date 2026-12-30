@@ -1,9 +1,11 @@
 import { getDesigns } from "@/lib/catalog";
-import type { StorefrontDesign } from "@/lib/designs";
+import { listingImages, type StorefrontDesign } from "@/lib/designs";
 import { storyForDisplay, storySections, type StorefrontProduct } from "@/lib/product";
 import { publicImageUrl } from "@/lib/media";
+import { primaryScene } from "@/lib/scenes";
 import { quoteForProduct } from "@/lib/shipping";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
+import { variantPath } from "@/lib/variant-url";
 
 /**
  * GET /google-feed.xml: Google Merchant Center product feed (RSS 2.0 with
@@ -54,14 +56,14 @@ async function items(d: StorefrontDesign): Promise<string[]> {
   for (const [i, p] of d.products.entries()) {
     const firstAvailable = p.variants.find((v) => v.available) ?? p.variants[0];
     const quote = firstAvailable ? await quoteForProduct(p.id, firstAvailable.id) : null;
-    const link = `${SITE_URL}/products/${d.slug}${i === 0 ? "" : `?blank=${p.blankKey}`}`;
+    const photos = listingImages(d, p.images);
     const womens = /women/i.test(p.blankLabel);
 
     for (const v of p.variants) {
       const color = p.colors.find((c) => c.id === v.colorId)?.name;
       const size = p.sizes.find((s) => s.id === v.sizeId)?.name;
       const images = [
-        ...p.images.filter((img) => img.variantIds.includes(v.id)).map((img) => img.src),
+        ...photos.filter((img) => img.variantIds.includes(v.id)).map((img) => img.src),
         p.defaultImage,
       ]
         .filter((src, k, all): src is string => Boolean(src) && all.indexOf(src) === k)
@@ -78,7 +80,7 @@ async function items(d: StorefrontDesign): Promise<string[]> {
           tag("g:item_group_id", d.slug),
           tag("title", title),
           tag("description", description || d.fullName),
-          tag("link", link),
+          tag("link", `${SITE_URL}${variantPath(d, i, { color, size })}`),
           tag("g:image_link", images[0]),
           ...images.slice(1, 10).map((src) => tag("g:additional_image_link", src)),
           tag("g:availability", v.available ? "in_stock" : "out_of_stock"),
@@ -87,7 +89,8 @@ async function items(d: StorefrontDesign): Promise<string[]> {
           tag("g:brand", SITE_NAME),
           tag("g:identifier_exists", "no"),
           tag("g:google_product_category", googleCategory(p)),
-          tag("g:product_type", p.kind.many),
+          tag("g:product_type", [primaryScene(d)?.title, p.kind.many].filter(Boolean).join(" > ")),
+          tag("g:custom_label_0", d.scenes[0]),
           tag("g:color", color),
           tag("g:size", size),
           tag("g:material", p.spec?.material ?? p.blankLabel),

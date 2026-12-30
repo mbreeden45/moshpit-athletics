@@ -1,7 +1,8 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { revalidatePath, revalidateTag } from "next/cache";
-import { NextResponse, type NextRequest } from "next/server";
+import { after, NextResponse, type NextRequest } from "next/server";
 import { env } from "@/lib/env";
+import { submitProductChange } from "@/lib/indexnow";
 
 /**
  * POST /api/printify/webhook — Printify product events.
@@ -47,6 +48,7 @@ export async function POST(req: NextRequest) {
   if (ours && event.type && PRODUCT_TOPICS.has(event.type)) {
     revalidateTag("printify", { expire: 0 });
     revalidatePath("/", "layout");
+    after(() => submitProductChange(event.resource?.id));
     console.info(`[printify-webhook] ${event.type} ${event.resource?.id ?? ""}: catalog refreshed`);
   }
 

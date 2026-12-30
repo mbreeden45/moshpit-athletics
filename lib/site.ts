@@ -38,8 +38,11 @@ export const SUPPORT_EMAIL = "support@moshpitathletics.com";
 export const GOOGLE_MERCHANT_ID = 5898760113;
 export const SUPPORT_MAILTO = `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent("Order Inquiry")}`;
 
+/** What the store is, in the words people search; the home page title is "<name>: <tagline>". */
+export const SITE_TAGLINE = "Emo & College Sports Shirts";
+
 export const SITE_DESCRIPTION =
-  "Heavyweight cotton, boxy silhouettes, and graphics printed straight into the fabric. Graphic tees made to order in the USA.";
+  "Independent graphic tees, hoodies and caps for emo kids and college sports fans: My Chemical Romance, Turnover, USC, the Rose Bowl. Printed to order in the USA.";
 
 /**
  * Etsy shop rating, shown as a linked badge (never as structured data: Google

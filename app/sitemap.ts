@@ -1,7 +1,9 @@
 import type { MetadataRoute } from "next";
 import { getDesigns } from "@/lib/catalog";
 import { getCategories } from "@/lib/categories";
+import { listingImages } from "@/lib/designs";
 import { publicImageUrl } from "@/lib/media";
+import { getScenes } from "@/lib/scenes";
 import { SITE_URL } from "@/lib/site";
 
 export const revalidate = 3600;
@@ -21,12 +23,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "daily",
       priority: 1,
     },
-    ...["/terms", "/privacy"].map((path) => ({
+    ...["/about", "/terms", "/privacy"].map((path) => ({
       url: `${SITE_URL}${path}`,
       changeFrequency: "yearly" as const,
       priority: 0.2,
     })),
-    ...getCategories(designs).map((c) => ({
+    ...[...getScenes(designs), ...getCategories(designs)].map((c) => ({
       url: `${SITE_URL}/collections/${c.slug}`,
       lastModified: new Date(c.designs.reduce((max, d) => (d.updatedAt > max ? d.updatedAt : max), "")),
       changeFrequency: "daily" as const,
@@ -37,7 +39,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: new Date(d.updatedAt),
       changeFrequency: "weekly" as const,
       priority: 0.8,
-      images: d.products[0].images.slice(0, 4).map((i) => publicImageUrl(i.src)),
+      images: listingImages(d, d.products[0].images).slice(0, 4).map((i) => publicImageUrl(i.src)),
     })),
   ];
 }

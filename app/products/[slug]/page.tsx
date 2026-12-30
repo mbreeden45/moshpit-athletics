@@ -2,14 +2,17 @@ import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import { JsonLd } from "@/components/JsonLd";
 import { ProductConfigurator } from "@/components/ProductConfigurator";
+import { RelatedDesigns } from "@/components/RelatedDesigns";
 import { getDesignBySlug, getDesigns } from "@/lib/catalog";
 import { primaryCategory } from "@/lib/categories";
 import { PRINT_METHOD_COPY } from "@/lib/copy";
-import type { StorefrontDesign } from "@/lib/designs";
+import { listingImages, type StorefrontDesign } from "@/lib/designs";
 import { storyForDisplay, storySections } from "@/lib/product";
 import { publicImageUrl } from "@/lib/media";
+import { primaryScene, relatedDesigns } from "@/lib/scenes";
 import { quoteForProduct } from "@/lib/shipping";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
+import { variantPath } from "@/lib/variant-url";
 
 export const revalidate = 3600;
 export const dynamicParams = true;
@@ -32,7 +35,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   // "The Flagg Bars Tee: Cooper Flagg x Black Flag Shirt": the words people search.
   const title = design.fullName;
   const description = metaDescription(design);
-  const images = product.images
+  const images = listingImages(design, product.images)
     .slice(0, 4)
     .map((img) => ({ url: publicImageUrl(img.src), alt: `${design.fullName} — ${img.position.replace("_", " ")}` }));
 
@@ -117,14 +120,14 @@ async function productJsonLd(d: StorefrontDesign) {
   );
 
   const hasVariant = d.products.flatMap((p, i) => {
-    const pageUrl = i === 0 ? url : `${url}?blank=${p.blankKey}`;
+    const photos = listingImages(d, p.images);
     const quote = quotes[i];
     // Cheapest option only; Express is offered at checkout.
     const shipping = quote?.standard !== undefined ? shippingDetails(quote.standard, "Standard", [2, 5]) : null;
     return p.variants.map((v) => {
       const color = p.colors.find((c) => c.id === v.colorId)?.name;
       const size = p.sizes.find((s) => s.id === v.sizeId)?.name;
-      const image = p.images.find((img) => img.variantIds.includes(v.id))?.src ?? p.defaultImage;
+      const image = photos.find((img) => img.variantIds.includes(v.id))?.src ?? p.defaultImage;
       return {
         "@type": "Product",
         sku: `${p.id}-${v.id}`,
@@ -140,7 +143,7 @@ async function productJsonLd(d: StorefrontDesign) {
         ...(size ? { size } : {}),
         offers: {
           "@type": "Offer",
-          url: pageUrl,
+          url: `${SITE_URL}${variantPath(d, i, { color, size })}`,
           price: (v.price / 100).toFixed(2),
           priceCurrency: p.currency,
           availability: v.available ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
@@ -165,7 +168,7 @@ async function productJsonLd(d: StorefrontDesign) {
       d.name,
     url,
     productGroupID: d.slug,
-    image: lead.images.slice(0, 8).map((i) => publicImageUrl(i.src)),
+    image: listingImages(d, lead.images).slice(0, 8).map((i) => publicImageUrl(i.src)),
     brand: { "@type": "Brand", name: SITE_NAME },
     category: lead.kind.many,
     // Whatever actually differs across the group's variants, so Google can tell them apart.
@@ -177,7 +180,7 @@ async function productJsonLd(d: StorefrontDesign) {
 }
 
 function breadcrumbJsonLd(d: StorefrontDesign) {
-  const category = primaryCategory(d);
+  const category = primaryScene(d) ?? primaryCategory(d);
   return {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
@@ -203,6 +206,7 @@ export default async function ProductPage({ params }: Props) {
       <JsonLd data={await productJsonLd(design)} />
       <JsonLd data={breadcrumbJsonLd(design)} />
       <ProductConfigurator design={design} />
+      <RelatedDesigns designs={relatedDesigns(design, await getDesigns(), 4)} scene={primaryScene(design)} />
     </>
   );
 }

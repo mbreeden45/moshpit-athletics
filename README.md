@@ -70,6 +70,17 @@ Never commit `.env.local`.
   title. Shaka Wear leads, then Comfort Colors, then the rest. When a group mixes
   artwork (the Pasadena caps), the picker becomes a Style dropdown labelled from
   `STYLE_NAMES`.
+- **Scenes** (`lib/scenes.ts`): the emo, college, band x sports and baseball
+  pages at `/collections/<slug>`, with their titles and copy. A design joins one
+  through `scenes` in `lib/search-copy.ts`; the first one is its main scene
+  (breadcrumb, related designs, Merchant Center product type). `photo: "back"`
+  there makes search and shopping listings lead with the back print.
+- **For agents**: `/llms.txt` (the store in Markdown) and `/catalog.json` (every
+  variant with price, stock and a link that opens it selected). Store policies
+  for both, and the about page, come from `lib/store-facts.ts`; keep it in step
+  with the terms page.
+- **IndexNow** (`lib/indexnow.ts`): Printify product webhooks also tell Bing which
+  pages changed. Its public key file is in `public/`.
 - **Descriptions**: each product's own Printify description text (whatever
   isn't the blank's stock Printify copy) is the description on its page, and
   swaps with the Blank/Style pick. Lines after a "Details:" heading go into

@@ -19,7 +19,7 @@ export default function TermsPage() {
   return (
     <LegalPage
       title="terms"
-      updated="November 4, 2026"
+      updated="December 30, 2026"
       intro={
         <>
           <p>
@@ -110,8 +110,8 @@ export default function TermsPage() {
           heading: "Using the site",
           body: (
             <p>
-              Don&rsquo;t misuse the site: no attempts to break, overload or scrape it, no fraudulent orders, and nothing
-              illegal. We may refuse or cancel orders we reasonably believe are fraudulent.
+              Don&rsquo;t misuse the site: no attempts to break or overload it, no copying it wholesale, no fraudulent
+              orders, and nothing illegal. Search engines and shopping assistants are welcome. We may refuse or cancel orders we reasonably believe are fraudulent.
             </p>
           ),
         },
