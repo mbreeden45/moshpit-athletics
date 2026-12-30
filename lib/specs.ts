@@ -103,6 +103,18 @@ const SPECS: Record<number, GarmentSpec> = {
       "Assembled in the USA",
     ],
   },
+  // Gildan 2400 — Ultra Cotton Long Sleeve Tee
+  80: {
+    material: "6.0 oz cotton",
+    summary: "A long-sleeve cotton tee with a classic cut and ribbed cuffs that stay put when you push them up.",
+    points: [
+      "6.0 oz cotton; solid colors are 100% cotton, heathers are cotton/poly blends",
+      "Classic fit",
+      "Ribbed cuffs",
+      "Taped shoulder to shoulder",
+      "Tubular body, no side seams",
+    ],
+  },
   // Next Level NL1580 — Women's Cropped Cotton Polyester T-Shirt
   5474: {
     material: "4.0 oz cotton/polyester",

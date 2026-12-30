@@ -1,4 +1,5 @@
 import { slugify, splitTitle, type StorefrontProduct } from "./product";
+import type { SceneSlug } from "./scenes";
 import { SEARCH_COPY } from "./search-copy";
 
 /**
@@ -33,7 +34,17 @@ export type StorefrontDesign = {
   intro: string | null;
   /** "<name>: <keywords>", or just the name. For titles, alt text and feeds. */
   fullName: string;
+  /** Scene pages it's listed on, main one first. */
+  scenes: SceneSlug[];
+  /** Side to lead with in search and shopping listings, when it isn't the front. */
+  photo: "back" | null;
 };
+
+/** A design's photos in the order search engines and shopping feeds should see them. */
+export function listingImages<T extends { position: string }>(design: StorefrontDesign, images: T[]): T[] {
+  if (!design.photo) return images;
+  return [...images].sort((a, b) => Number(b.position === design.photo) - Number(a.position === design.photo));
+}
 
 /** Lead blank order; anything unlisted follows, newest first. */
 const BLANK_ORDER = [
@@ -67,6 +78,7 @@ const DESIGN_NAMES: Record<string, string> = {
   "6aeba05746bce03c1101d029": "The Skeleton Hoops Tee",
   "6af24bc3dbbd8cf33207c7fc": "The 25 Roses Tee",
   "6af3a5100802a1331609cb73": "The Final Showdown Tee",
+  "6af3eaa07073869765082847": "The Chain Reaction Tee",
 };
 
 /**
@@ -160,6 +172,8 @@ export function groupDesigns(products: StorefrontProduct[]): StorefrontDesign[] 
       searchLine: search?.line ?? null,
       intro: search?.intro ?? null,
       fullName: search ? `${name}: ${search.keywords}` : name,
+      scenes: search?.scenes ?? [],
+      photo: search?.photo ?? null,
       products: blanks,
       picker,
       optionLabels,

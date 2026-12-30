@@ -84,7 +84,7 @@ export function DialUpSidebar() {
 
       {/* Plain link: the era switch runs on a full page load. */}
       <a href={EXIT_HREF} className="dialup-exit">
-        &laquo; Back to 2026
+        &laquo; Back to {new Date().getFullYear()}
       </a>
     </aside>
   );

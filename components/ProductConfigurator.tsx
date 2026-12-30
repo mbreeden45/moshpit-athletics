@@ -10,6 +10,7 @@ import type { StorefrontDesign } from "@/lib/designs";
 import { formatPrice, storyForDisplay, storySections, type ProductImage, type StorefrontProduct } from "@/lib/product";
 import { SUPPORT_MAILTO } from "@/lib/site";
 import { BRAND_DISCLAIMER } from "@/lib/specs";
+import { optionParam } from "@/lib/variant-url";
 import { useCart } from "./CartProvider";
 import { EtsyRating } from "./EtsyRating";
 
@@ -73,15 +74,17 @@ export function ProductConfigurator({ design }: { design: StorefrontDesign }) {
   const [needSize, setNeedSize] = useState(false);
   const { add } = useCart();
 
-  // Old per-product links land here with ?blank=<key>.
+  // Shopping listings link to one exact variant (lib/variant-url.ts); old
+  // per-product links carry only ?blank=<key>.
   useEffect(() => {
-    if (design.products.length < 2) return;
-    const key = new URLSearchParams(window.location.search).get("blank");
-    const i = design.products.findIndex((p) => p.blankKey === key);
-    if (i > 0) {
-      setBlankIndex(i);
-      setColorId(initialColorId(design.products[i]));
-    }
+    const params = new URLSearchParams(window.location.search);
+    const i = Math.max(0, design.products.findIndex((p) => p.blankKey === params.get("blank")));
+    const target = design.products[i];
+    const wantColor = target.colors.find((c) => optionParam(c.name) === params.get("color"));
+    const wantSize = target.sizes.find((s) => optionParam(s.name) === params.get("size"));
+    if (i > 0) setBlankIndex(i);
+    if (i > 0 || wantColor) setColorId(wantColor?.id ?? initialColorId(target));
+    if (wantSize) setSizeId(wantSize.id);
   }, [design]);
 
   const color = colors.find((c) => c.id === colorId) ?? null;

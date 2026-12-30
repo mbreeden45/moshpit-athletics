@@ -10,6 +10,9 @@ export function SiteFooter() {
         aria-label="Footer"
         className="mx-auto flex max-w-[1000px] flex-wrap justify-end gap-x-4 gap-y-2 px-4 pb-8 max-md:justify-center max-md:pb-0"
       >
+        <Link href="/about" className="link">
+          about
+        </Link>
         <a href={SUPPORT_MAILTO} className="link">
           contact
         </a>
